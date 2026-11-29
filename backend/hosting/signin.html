@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Saakh · Sign in with Google</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #3b2f6b; color: #fff; font: 16px/1.5 system-ui, sans-serif; text-align: center; }
+      main { padding: 24px; max-width: 360px; }
+      h1 { font-size: 28px; margin: 0 0 8px; }
+      a, button { display: inline-block; margin-top: 20px; padding: 14px 22px; border: 0; border-radius: 14px; background: #fff; color: #3b2f6b; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Saakh</h1>
+      <p id="status" role="status">Opening Google sign-in…</p>
+      <a id="back" hidden>Return to Saakh</a>
+      <button id="retry" type="button" hidden>Try again</button>
+    </main>
+    <!-- Served by Firebase Hosting itself, already configured for this project. -->
+    <script src="/__/firebase/10.14.1/firebase-app-compat.js"></script>
+    <script src="/__/firebase/10.14.1/firebase-auth-compat.js"></script>
+    <script src="/__/firebase/init.js"></script>
+    <script src="/signin.js"></script>
+  </body>
+</html>

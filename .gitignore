@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+*service-account*.json
+google-services.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+*.pem
+*.p8
+*.p12
+*.key
+
+# local data and caches
+backend/data/
+.expo/
+.firebase/
+*.log
+.DS_Store
