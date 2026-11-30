@@ -55,7 +55,7 @@ export default function Pick() {
                   {item.name}
                 </T>
                 <T variant="caption" color="text3">
-                  {item.phone || item.email || ''}
+                  {[item.kind === 'SUPPLIER' ? t('supplier') : null, item.phone || item.email].filter(Boolean).join(' · ')}
                 </T>
               </View>
               <View style={{ alignItems: 'flex-end' }}>

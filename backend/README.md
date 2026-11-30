@@ -111,7 +111,8 @@ The stop link uses `PUBLIC_URL`, so it only works if recipients can reach that a
 - Moving a person to another book moves their whole history in the same step.
 - Sending the same row twice changes nothing, so a lost response is safe to retry.
 - Money is integer paise. Balances are derived from entries and never stored.
-- Expenses, loans and loan payments sync the same way as the ledger.
+- Expenses, loans and loan payments sync the same way as the ledger, but only to the book's
+  owner. Staff receive the ledger and cashbook, never these.
 - Only one scheduled collection date per account, and one cashbook row per entry; the newest wins.
 - Deletes are soft. Every server-side change is recorded in `audit_log`.
   Deleting an account removes its books and history for good.

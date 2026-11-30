@@ -31,14 +31,14 @@ backend adds cloud sync, staff access, shareable statements and reminders.
 |---|---|
 | **Home** | See what to pay this month, what to collect, loan balance and spending |
 | **Ledger** | Record gave / received entries with a calculator keypad, running balance, amount in words, notes and bill photos |
-| **People** | Search, filter, sort, hide amounts and keep multiple books |
+| **Customers and suppliers** | Separate lists and totals; search, filter, sort, hide amounts and keep multiple books |
 | **Loans** | Track monthly instalments: due day, late payments, mark paid, history |
 | **Expenses** | Categories with monthly totals and breakdown |
 | **Cashbook** | Daily cash in and out, with an optional link to ledger entries |
 | **Collecting** | Due-date alerts, WhatsApp / SMS messages, UPI QR, automatic SMS or email reminders ¹ |
 | **Reports** | Date ranges, activity chart, PDF and CSV export |
 | **Safety** | PIN and biometric lock, edit history, recently deleted, JSON backup and restore |
-| **Cloud** ¹ | Phone or Google sign-in, multi-device sync, staff roles, statement links, push notifications |
+| **Cloud** ¹ | Phone or Google sign-in, multi-device sync, staff roles (staff never see your loans or expenses), statement links, push notifications |
 | **Look** | English and Hindi, light and dark themes |
 
 ¹ Needs the backend.

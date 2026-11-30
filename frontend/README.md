@@ -25,10 +25,10 @@ npm run lint
 
 | Area | Features |
 |---|---|
-| Home | What to pay this month, what to collect, loan left, spending, quick actions |
+| Overview | What to pay this month, what to collect, loan left, spending, quick actions |
 | Loans | Vehicle, home or any monthly loan: due day, late instalments, mark paid, history |
 | Expenses | Categories, monthly total and breakdown |
-| People | Name, number, email; search, filters, sorting, hide amounts, multiple books |
+| Khata | Customers and suppliers with their own totals; name, number, email; search, filters, sorting, hide amounts, multiple books |
 | Ledger | Gave / received entries, running balance, calculator keypad, amount in words, notes, bill photos |
 | Corrections | Edit, delete with undo, change history, recently deleted, archive |
 | Collecting | Dates with on-device alerts, automatic SMS or email to the borrower (needs the backend), manual WhatsApp / SMS, UPI QR |

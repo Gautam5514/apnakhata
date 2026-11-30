@@ -3,9 +3,9 @@ import { BookUser, Mail, MapPin, Phone, User } from 'lucide-react-native';
 import { useT } from '../i18n';
 import { contactsAvailable, pickContact } from '../services/contacts';
 import { showToast } from '../store/ui';
-import { Field, IconButton } from '../ui/controls';
+import { Field, IconButton, Segmented } from '../ui/controls';
 
-/** Name, phone, email and address. `values` and `set(patch)` come from the screen. */
+/** Customer or supplier, name, phone, email and address. `values` and `set(patch)` come from the screen. */
 export function PartyFields({ values, set, nameError, autoFocus }) {
   const { t } = useT();
 
@@ -21,6 +21,14 @@ export function PartyFields({ values, set, nameError, autoFocus }) {
 
   return (
     <>
+      <Segmented
+        value={values.kind}
+        onChange={(kind) => set({ kind })}
+        options={[
+          { value: 'CUSTOMER', label: t('customer') },
+          { value: 'SUPPLIER', label: t('supplier') },
+        ]}
+      />
       <Field
         label={t('name')}
         icon={User}

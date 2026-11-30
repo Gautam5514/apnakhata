@@ -162,4 +162,33 @@ describe('staff roles', () => {
     assert.equal((await app.call('DELETE', `/v1/books/${book.book}/members/${viewerId}`, { token: owner })).status, 204);
     assert.equal((await app.call('GET', '/v1/sync/pull', { token: early })).data.changes.length, 0);
   });
+
+  it('keeps the owner\'s loans and expenses away from staff', async () => {
+    const send = async (token, ...changes) => (await app.call('POST', '/v1/sync/push', { token, body: { changes } })).data.results;
+    const [loan] = await send(owner, change('loan', rows.loan('o-loan', book.book)));
+    await send(owner, change('loan_payment', rows.payment('o-pay', book.book, 'o-loan')), change('expense', rows.expense('o-exp', book.book)));
+
+    await members(owner, { phone: '9000000005', role: 'editor' });
+    const staff = (await app.signIn('9000000005')).token;
+    await app.call('POST', `/v1/invites/${book.book}/accept`, { token: staff });
+
+    const seen = (await app.call('GET', '/v1/sync/pull', { token: staff })).data.changes.map((c) => c.entity);
+    assert.ok(seen.includes('party') && seen.includes('txn'), 'the ledger is shared');
+    assert.deepEqual(seen.filter((e) => ['loan', 'loan_payment', 'expense'].includes(e)), []);
+
+    // neither new rows nor edits are accepted, and a refusal hands nothing back
+    const results = await send(
+      staff,
+      change('expense', rows.expense('staff-exp', book.book)),
+      change('loan', rows.loan('o-loan', book.book, { name: 'Changed' }), loan.rev),
+      change('loan', rows.loan('o-loan', book.book, { name: 'Stale' }), 1),
+    );
+    assert.ok(results.every((r) => r.status === 'rejected' && r.reason === 'forbidden' && !r.row));
+    // an identical row must not confirm what the owner stored
+    const [probe] = await send(staff, change('loan', rows.loan('o-loan', book.book)));
+    assert.equal(probe.reason, 'forbidden');
+
+    const mine = (await app.call('GET', '/v1/sync/pull', { token: owner })).data.changes.map((c) => c.entity);
+    assert.ok(['loan', 'loan_payment', 'expense'].every((e) => mine.includes(e)), 'the owner still gets them');
+  });
 });

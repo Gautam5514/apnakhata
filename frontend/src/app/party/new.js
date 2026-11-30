@@ -21,13 +21,15 @@ export default function NewParty() {
   const { book } = useBook();
   const mutate = useMutation();
   const [values, setValues] = useState({
-    kind: 'CUSTOMER',
+    kind: params.kind === 'SUPPLIER' ? 'SUPPLIER' : 'CUSTOMER',
     name: params.name || '',
     phone: '',
     email: '',
     address: '',
   });
-  const [direction, setDirection] = useState(params.then === 'GOT' ? 'GOT' : 'GAVE');
+  // Until chosen, an opening balance is what a supplier usually leaves (I owe) or a customer (they owe).
+  const [chosenDirection, setDirection] = useState(null);
+  const direction = chosenDirection || (values.kind === 'SUPPLIER' ? 'GOT' : 'GAVE');
   const [opening, setOpening] = useState('');
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -77,7 +79,7 @@ export default function NewParty() {
   return (
     <Screen
       scroll
-      header={<Header title={t('newPerson')} />}
+      header={<Header title={t(values.kind === 'SUPPLIER' ? 'newSupplier' : 'newCustomer')} />}
       footer={<Button label={t('save')} onPress={save} disabled={saving || !book} />}
     >
       <PartyFields values={values} set={set} nameError={errors.name} autoFocus />

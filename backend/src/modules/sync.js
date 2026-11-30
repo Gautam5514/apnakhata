@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { parse } from '../lib/validate.js';
 import { atLeast, roleOf } from '../middleware/auth.js';
 import { notifyNewEntries } from './notify.js';
-import { COLUMNS, SCHEMAS, SYNC_TABLES } from './syncSchema.js';
+import { COLUMNS, OWNER_ONLY, SCHEMAS, SYNC_TABLES } from './syncSchema.js';
 
 export const MAX_CHANGES = 500;
 
@@ -58,6 +58,8 @@ function moveChildren(db, party, writer) {
   db.run('UPDATE share_link SET revoked_at = ? WHERE party_id = ? AND revoked_at IS NULL', Date.now(), party.id);
 }
 
+const neededRole = (entity, otherwise) => (OWNER_ONLY.has(entity) ? 'owner' : otherwise);
+
 /** Throws unless the user may write this row. */
 function authorise(db, userId, entity, row, existing) {
   if (entity === 'business') {
@@ -65,7 +67,7 @@ function authorise(db, userId, entity, row, existing) {
     return;
   }
   const role = roleOf(db, row.business_id, userId);
-  if (!atLeast(role, 'editor')) reject('forbidden');
+  if (!atLeast(role, neededRole(entity, 'editor'))) reject('forbidden');
   if (existing && existing.business_id !== row.business_id) {
     // Moving history between books changes who can see it: owners of both only.
     if (role !== 'owner' || roleOf(db, existing.business_id, userId) !== 'owner') reject('forbidden');
@@ -146,7 +148,7 @@ function applyChange(db, userId, device, { entity, baseRev, row: input }, create
     return db.transaction(() => {
       const existing = db.get(`SELECT * FROM ${entity} WHERE id = ?`, row.id);
       const bookOfExisting = existing && (entity === 'business' ? existing.id : existing.business_id);
-      const readable = existing && roleOf(db, bookOfExisting, userId);
+      const readable = existing && atLeast(roleOf(db, bookOfExisting, userId), neededRole(entity, 'viewer'));
       if (existing && !readable) reject('forbidden');
       if (existing && sameContent(entity, existing, row)) return { ...result, status: 'applied', rev: existing.rev };
       try {
@@ -191,6 +193,7 @@ export function pullChanges(db, userId, cursor, limit) {
     const column = entity === 'business' ? 't.id' : 't.business_id';
     const rows = db.all(
       `SELECT t.* FROM ${entity} t JOIN membership m ON m.business_id = ${column} AND m.user_id = ?
+       ${OWNER_ONLY.has(entity) ? "AND m.role = 'owner'" : ''}
        WHERE t.server_seq > ? ORDER BY t.server_seq LIMIT ?`,
       userId, cursor, limit + 1,
     );

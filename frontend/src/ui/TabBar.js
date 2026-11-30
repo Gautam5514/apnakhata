@@ -1,4 +1,4 @@
-import { House, Landmark, Menu, ReceiptText, Users } from 'lucide-react-native';
+import { BookOpen, ChartPie, Landmark, Menu, ReceiptText } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { T } from './Text';
 import { radius, space, useTheme } from './theme';
 
 const ITEMS = {
-  index: [House, 'home'], people: [Users, 'people'], expenses: [ReceiptText, 'expenses'], loans: [Landmark, 'loans'], more: [Menu, 'more'],
+  index: [BookOpen, 'khata'], overview: [ChartPie, 'overview'], expenses: [ReceiptText, 'expenses'], loans: [Landmark, 'loans'], more: [Menu, 'more'],
 };
 
 /** Labelled bottom tabs with a pill behind the active icon. */

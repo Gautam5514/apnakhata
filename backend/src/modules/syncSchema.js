@@ -52,4 +52,6 @@ export const SCHEMAS = {
 };
 
 export const SYNC_TABLES = Object.keys(SCHEMAS);
+/** The owner's own money. Staff share a book's ledger and cashbook, never these. */
+export const OWNER_ONLY = new Set(['expense', 'loan', 'loan_payment']);
 export const COLUMNS = Object.fromEntries(SYNC_TABLES.map((name) => [name, Object.keys(SCHEMAS[name].shape)]));
