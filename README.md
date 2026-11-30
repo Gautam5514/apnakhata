@@ -11,6 +11,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-24.3%2B-5FA04E?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-local_first-003B57?logo=sqlite&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 [Features](#features) · [Quick start](#quick-start) · [Architecture](#architecture) · [Configuration](#configuration) · [Android build](#development-build-android) · [API](backend/README.md#api)
 
@@ -278,3 +279,8 @@ Read [Before going live](backend/README.md#before-going-live) before deploying. 
 - A UPI QR or link never confirms payment. Check the bank app, then record the entry.
 
 Full lists: [app limits](frontend/README.md#known-limits) · [backend limits](backend/README.md#known-limits)
+
+## License
+
+Released under the [MIT License](LICENSE), © 2026 Gautam Pandit.
+The app started from the Expo template, whose notice is kept in [`frontend/LICENSE`](frontend/LICENSE).
