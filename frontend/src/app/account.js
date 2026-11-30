@@ -1,6 +1,7 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { CloudUpload, KeyRound, LogOut, Phone, Server, Trash2, UserPlus, X } from 'lucide-react-native';
+import { Check, CloudUpload, KeyRound, LogOut, Phone, Server, Trash2, UserPlus, X } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
@@ -16,9 +17,10 @@ import { useSettings } from '../store/settings';
 import { confirmAction, showToast } from '../store/ui';
 import { Button, Card, Field, IconButton, ListRow, Segmented } from '../ui/controls';
 import { GoogleMark } from '../ui/GoogleMark';
+import { Logo } from '../ui/Logo';
 import { Header, Screen } from '../ui/Screen';
 import { T } from '../ui/Text';
-import { space } from '../ui/theme';
+import { radius, space, useTheme } from '../ui/theme';
 
 const ERRORS = {
   offline: 'errOffline', unauthorized: 'errSignedOut', invalid_code: 'errCode', otp_cooldown: 'errWait',
@@ -102,7 +104,7 @@ function SignIn() {
         )
       }
     >
-      <T color="text2">{t('cloudIntro')}</T>
+      <SignInHero />
       <Field
         label={t('serverAddress')}
         icon={Server}
@@ -151,6 +153,35 @@ function SignIn() {
         </>
       ) : null}
     </Screen>
+  );
+}
+
+/** Says what signing in gives, before asking for anything. */
+function SignInHero() {
+  const { t } = useT();
+  const { c } = useTheme();
+  return (
+    <LinearGradient colors={[c.heroStart, c.heroEnd]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: radius.xl, padding: space.xl, gap: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Logo size={52} onDark />
+        <T variant="titleM" color="onHero" style={{ flex: 1 }}>
+          {t('cloudHeadline')}
+        </T>
+      </View>
+      <View style={{ gap: space.xs }}>
+        {['cloudPerkBackup', 'cloudPerkPhones', 'cloudPerkStaff'].map((key) => (
+          <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <Check size={16} color="#F2B544" strokeWidth={3} />
+            <T variant="bodyS" color="onHero" style={{ flex: 1 }}>
+              {t(key)}
+            </T>
+          </View>
+        ))}
+      </View>
+      <T variant="caption" color="onHero" style={{ opacity: 0.75 }}>
+        {t('cloudOptional')}
+      </T>
+    </LinearGradient>
   );
 }
 

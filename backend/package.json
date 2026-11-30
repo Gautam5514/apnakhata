@@ -14,7 +14,8 @@
     "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.js\"",
     "all": "node start.mjs",
     "all:local": "node start.mjs --local",
-    "all:test": "node start.mjs --test"
+    "all:test": "node start.mjs --test",
+    "email:test": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/tools/testEmail.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

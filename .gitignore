@@ -21,3 +21,8 @@ backend/data/
 .firebase/
 *.log
 .DS_Store
+
+# built apps
+builds/
+*.apk
+*.aab

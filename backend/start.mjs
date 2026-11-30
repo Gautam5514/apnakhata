@@ -133,13 +133,15 @@ for (let attempt = 0; ; attempt += 1) {
 }
 
 step('Starting the app');
-console.log(`  Phone: install Expo Go, sign in with the account from "npx expo whoami", then scan the QR code.
+console.log(`  Phone: open the Saakh development build and scan the QR code (Google login and push need it).
+         No build yet? Start with --go to use Expo Go instead; those two features stay off there.
   Address if you need to type it: exp://${ip || 'localhost'}:${APP_PORT}
   Browser: http://localhost:${APP_PORT}
   Cloud sync server address in the app: ${apiUrl}
   Login codes appear in this window. Press Ctrl+C to stop both.\n`);
 
-expo = spawn('npx', ['expo', 'start', ip ? '--lan' : '--localhost', '--port', String(APP_PORT)], {
+// The app has a development build; --go opens it in Expo Go instead.
+expo = spawn('npx', ['expo', 'start', flags.has('--go') ? '--go' : '--dev-client', ip ? '--lan' : '--localhost', '--port', String(APP_PORT)], {
   cwd: app,
   stdio: 'inherit',
   shell: process.platform === 'win32',

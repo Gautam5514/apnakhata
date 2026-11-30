@@ -1,0 +1,36 @@
+# What EAS Build must NOT upload. When this file exists, EAS uses it INSTEAD of every
+# .gitignore, so everything private has to be listed here too.
+# frontend/google-services.json is deliberately not listed: the Android build needs it,
+# and it only identifies the Firebase project (it is not a secret).
+
+# The server, its database and its Firebase key never leave this computer.
+backend/
+
+node_modules/
+.expo/
+.firebase/
+frontend/android/
+frontend/ios/
+frontend/dist/
+frontend/web-build/
+frontend/docs/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+*service-account*.json
+GoogleService-Info.plist
+*.jks
+*.keystore
+*.pem
+*.p8
+*.p12
+*.key
+
+*.log
+.DS_Store
+
+builds/
+*.apk
+*.aab
