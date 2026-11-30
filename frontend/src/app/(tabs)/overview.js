@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useIsFocused } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { ArrowDown, ArrowUp, Bell, ChevronDown, Eye, EyeOff, Landmark, ReceiptText, Store, User } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, Bell, Book, ChevronDown, Eye, EyeOff, Landmark, ReceiptText, User } from 'lucide-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -55,25 +55,23 @@ function Due({ item, hidden, onPay, color }) {
   const loan = item.type === 'loan';
   const when = formatDate(item.date, lang, { year: false });
   return (
-    <Tap
-      scale={0.99}
-      onPress={() => router.push(loan ? `/loan/${item.id}` : `/party/${item.id}`)}
-      style={[styles.due, { backgroundColor: c.surface, borderColor: c.divider }]}
-    >
-      <IconTile icon={loan ? Landmark : User} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T variant="titleM" numberOfLines={1}>
-          {item.title}
-        </T>
-        <T variant="caption" color={item.overdue ? 'error' : 'text3'}>
-          {t(item.overdue ? 'overdueSince' : 'dueDay', { date: when })}
-        </T>
-      </View>
+    <View style={[styles.due, { backgroundColor: c.surface, borderColor: c.divider }]}>
+      <Tap scale={0.99} onPress={() => router.push(loan ? `/loan/${item.id}` : `/party/${item.id}`)} style={styles.dueMain}>
+        <IconTile icon={loan ? Landmark : User} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T variant="titleM" numberOfLines={1}>
+            {item.title}
+          </T>
+          <T variant="caption" color={item.overdue ? 'error' : 'text3'}>
+            {t(item.overdue ? 'overdueSince' : 'dueDay', { date: when })}
+          </T>
+        </View>
+      </Tap>
       <View style={{ alignItems: 'flex-end', gap: space.xs }}>
         <Money paise={item.amount} color={color} hidden={hidden} />
         {onPay ? <Button label={t('paid')} tone="soft" height={36} onPress={onPay} /> : null}
       </View>
-    </Tap>
+    </View>
   );
 }
 
@@ -121,9 +119,7 @@ export default function Overview() {
         <LinearGradient colors={[c.heroStart, c.heroEnd]} style={[styles.hero, { paddingTop: insets.top + space.sm }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Tap onPress={() => setSwitching(true)} style={styles.bookButton} accessibilityLabel={t('yourBooks')}>
-              <View style={styles.bookIcon}>
-                <Store size={20} color="#241700" />
-              </View>
+              <Book size={22} color={c.onHero} />
               <T variant="titleM" color="onHero" numberOfLines={1} style={{ flexShrink: 1 }}>
                 {book?.name || ' '}
               </T>
@@ -195,12 +191,12 @@ export default function Overview() {
 }
 
 const styles = StyleSheet.create({
-  hero: { paddingHorizontal: space.lg, paddingBottom: space.x5, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl, gap: space.xs },
+  hero: { paddingHorizontal: space.lg, paddingBottom: space.x5, gap: space.xs },
   bookButton: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: sizes.target },
-  bookIcon: { width: 38, height: 38, borderRadius: radius.sm + 2, backgroundColor: '#F2B544', alignItems: 'center', justifyContent: 'center' },
   body: { paddingHorizontal: space.lg, gap: space.md },
   quickRow: { flexDirection: 'row', marginTop: -space.xxl - space.xs, paddingVertical: space.md },
   quick: { flex: 1, alignItems: 'center', gap: space.xs, paddingHorizontal: space.xs },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  dueMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.md },
   due: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
 });

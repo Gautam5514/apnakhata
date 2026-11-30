@@ -1,10 +1,13 @@
 import { ChevronRight } from 'lucide-react-native';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
 
 import { haptics } from '../services/haptics';
 import { T } from './Text';
 import { elevation, fonts, radius, sizes, space, useTheme } from './theme';
+
+/** True inside the blue app bar, so its icons turn white without being told. */
+export const OnHeader = createContext(false);
 
 /** Pressable with a quick scale-and-fade response. */
 export function Tap({ style, children, disabled, scale = 0.98, onPress, ...props }) {
@@ -28,15 +31,15 @@ export function Tap({ style, children, disabled, scale = 0.98, onPress, ...props
 const TONES = {
   primary: { bg: 'primary', fg: 'onPrimary' },
   accent: { bg: 'accentFill', fg: 'onAccentFill' },
-  gave: { bg: 'gave', fg: 'onSemantic' },
-  got: { bg: 'got', fg: 'onSemantic' },
+  gave: { bg: 'gaveFill', fg: 'onSemantic' },
+  got: { bg: 'gotFill', fg: 'onSemantic' },
   soft: { bg: 'primaryContainer', fg: 'onPrimaryContainer' },
   outline: { bg: 'transparent', fg: 'text', border: 'outline' },
   ghost: { bg: 'transparent', fg: 'primary' },
   danger: { bg: 'transparent', fg: 'error', border: 'error' },
 };
 
-export function Button({ label, onPress, tone = 'primary', icon: Icon, disabled, style, height = 52 }) {
+export function Button({ label, onPress, tone = 'primary', icon: Icon, disabled, style, height = 52, caps }) {
   const { c } = useTheme();
   const { bg, fg, border } = TONES[tone];
   return (
@@ -52,15 +55,17 @@ export function Button({ label, onPress, tone = 'primary', icon: Icon, disabled,
       ]}
     >
       {Icon ? <Icon size={20} color={c[fg]} strokeWidth={2.25} /> : null}
-      <T variant="label" color={fg} center numberOfLines={2} style={{ flexShrink: 1 }}>
+      <T variant="label" color={fg} center numberOfLines={2} style={[{ flexShrink: 1 }, caps && styles.caps]}>
         {label}
       </T>
     </Tap>
   );
 }
 
-export function IconButton({ icon: Icon, label, onPress, color = 'text', background, size = sizes.icon, disabled }) {
+export function IconButton({ icon: Icon, label, onPress, color, background, size = sizes.icon, disabled }) {
   const { c } = useTheme();
+  const onHeader = useContext(OnHeader);
+  const tint = color ?? (onHeader ? 'onHero' : 'text');
   return (
     <Tap
       onPress={onPress}
@@ -69,7 +74,7 @@ export function IconButton({ icon: Icon, label, onPress, color = 'text', backgro
       scale={0.9}
       style={[styles.iconButton, background && { backgroundColor: c[background] ?? background }]}
     >
-      <Icon size={size} color={c[color] ?? color} strokeWidth={2} />
+      <Icon size={size} color={c[tint] ?? tint} strokeWidth={2} />
     </Tap>
   );
 }
@@ -132,7 +137,7 @@ export function Segmented({ options, value, onChange }) {
   );
 }
 
-export function Field({ label, hint, error, icon: Icon, style, inputStyle, right, ...props }) {
+export function Field({ label, hint, error, icon: Icon, style, inputStyle, right, compact, ...props }) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -146,7 +151,8 @@ export function Field({ label, hint, error, icon: Icon, style, inputStyle, right
       <View
         style={[
           styles.field,
-          { backgroundColor: c.surface, borderColor: error ? c.error : focused ? c.primary : c.divider },
+          { backgroundColor: compact ? c.surface2 : c.surface, borderColor: error ? c.error : focused ? c.primary : c.divider },
+          compact && styles.compactField,
         ]}
       >
         {Icon ? <Icon size={20} color={c.text3} /> : null}
@@ -163,7 +169,7 @@ export function Field({ label, hint, error, icon: Icon, style, inputStyle, right
             setFocused(false);
             props.onBlur?.(e);
           }}
-          style={[styles.input, { color: c.text, fontFamily: fonts[400], outlineStyle: 'none' }, inputStyle]}
+          style={[styles.input, compact && styles.compactInput, { color: c.text, fontFamily: fonts[400], outlineStyle: 'none' }, inputStyle]}
         />
         {right}
       </View>
@@ -241,6 +247,7 @@ export function ListRow({ icon: Icon, title, subtitle, value, onPress, toggle, o
 }
 
 const styles = StyleSheet.create({
+  caps: { textTransform: 'uppercase', letterSpacing: 0.4 },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -271,6 +278,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderRadius: radius.md,
   },
+  compactField: { minHeight: 48, borderWidth: 1 },
+  compactInput: { fontSize: 15, paddingVertical: space.sm },
   input: { flex: 1, fontSize: 16, paddingVertical: space.md, minWidth: 0 },
   card: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 64, paddingHorizontal: space.lg, paddingVertical: space.sm },

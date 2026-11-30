@@ -67,10 +67,10 @@ export function AmountEntry({ title, tone, expr, setExpr, date, setDate, note, s
   };
 
   return (
-    <Screen header={<Header title={title} onBack={goBack} backIcon={X} />}>
+    <Screen header={<Header title={title} tone={tone} onBack={goBack} backIcon={X} />}>
       <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.top}>
         {top}
-        <View style={[styles.amountBox, { backgroundColor: c[`${tone}Container`] }]}>
+        <View style={[styles.amountBox, { backgroundColor: c.surface, borderColor: c.divider }]}>
           <View style={styles.amountRow}>
             <T variant="headline" color={tone}>
               ₹
@@ -145,6 +145,7 @@ export function AmountEntry({ title, tone, expr, setExpr, date, setDate, note, s
         <Button
           tone={tone}
           height={sizes.moneyButton}
+          caps
           disabled={!valid || saving}
           label={valid ? saveLabel(formatINR(value)) : t('save')}
           onPress={submit}
@@ -173,7 +174,7 @@ export function AmountEntry({ title, tone, expr, setExpr, date, setDate, note, s
 
 const styles = StyleSheet.create({
   top: { paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.md },
-  amountBox: { borderRadius: radius.lg, paddingVertical: space.lg, paddingHorizontal: space.lg, alignItems: 'center', gap: space.xxs },
+  amountBox: { borderRadius: radius.md, borderWidth: 1, paddingVertical: space.lg, paddingHorizontal: space.lg, alignItems: 'center', gap: space.xxs },
   amountRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, maxWidth: '100%' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
   photo: { width: '100%', height: 140, borderRadius: radius.md },

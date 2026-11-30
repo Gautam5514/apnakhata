@@ -60,22 +60,22 @@ export function statementHtml({ title, subtitle, business, rows, labels, lang, s
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
     @page { margin: 28px; }
     * { box-sizing: border-box; }
-    body { font-family: -apple-system, 'Noto Sans', 'Noto Sans Devanagari', Roboto, sans-serif; color: #1B1A22; margin: 24px; font-size: 12px; }
-    header { display: flex; justify-content: space-between; border-bottom: 3px solid #3B2F6B; padding-bottom: 12px; }
-    h1 { font-size: 20px; margin: 0 0 2px; color: #3B2F6B; }
-    .muted { color: #686473; }
+    body { font-family: -apple-system, 'Noto Sans', 'Noto Sans Devanagari', Roboto, sans-serif; color: #1C2128; margin: 24px; font-size: 12px; }
+    header { display: flex; justify-content: space-between; border-bottom: 3px solid #0F57AE; padding-bottom: 12px; }
+    h1 { font-size: 20px; margin: 0 0 2px; color: #0F57AE; }
+    .muted { color: #666D79; }
     .totals { display: flex; gap: 10px; margin: 16px 0; }
-    .box { flex: 1; border: 1px solid #E4E0D8; border-radius: 10px; padding: 10px 12px; }
+    .box { flex: 1; border: 1px solid #E3E7ED; border-radius: 10px; padding: 10px 12px; }
     .box b { display: block; font-size: 17px; margin-top: 2px; }
     table { width: 100%; border-collapse: collapse; }
     thead { display: table-header-group; }
-    th { text-align: left; background: #EFECE4; padding: 8px; font-size: 11px; }
-    td { padding: 8px; border-bottom: 1px solid #E4E0D8; vertical-align: top; }
+    th { text-align: left; background: #EEF1F6; padding: 8px; font-size: 11px; }
+    td { padding: 8px; border-bottom: 1px solid #E3E7ED; vertical-align: top; }
     tr { page-break-inside: avoid; }
     .num { text-align: right; white-space: nowrap; }
     .nowrap { white-space: nowrap; }
-    .gave { color: #A93C0C; } .got { color: #00695C; }
-    footer { margin-top: 18px; color: #686473; font-size: 10px; }
+    .gave { color: #C8192F; } .got { color: #13753D; }
+    footer { margin-top: 18px; color: #666D79; font-size: 10px; }
   </style></head><body>
     <header>
       <div><h1>${escapeHtml(title)}</h1><div class="muted">${escapeHtml(subtitle)}</div>${filter ? `<div><b>${escapeHtml(filter)}</b></div>` : ''}</div>

@@ -8,7 +8,7 @@ import { writeSetting } from '../db/repos';
 
 export const defaults = () => ({
   language: getLocales()[0]?.languageCode === 'hi' ? 'hi' : 'en',
-  theme: 'system',
+  theme: 'light',
   activeBookId: null,
   onboarded: false,
   hideAmounts: false,

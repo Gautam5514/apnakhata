@@ -61,7 +61,7 @@ function useAutoLock() {
 }
 
 function Navigator() {
-  const { c, isDark } = useTheme();
+  const { c } = useTheme();
   const onboarded = useSettings((s) => s.onboarded);
   const locked = useUi((s) => s.locked);
   const [unlockedOnce, setUnlockedOnce] = useState(!locked);
@@ -83,7 +83,7 @@ function Navigator() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg } }}>
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding" />

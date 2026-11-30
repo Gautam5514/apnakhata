@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowDown, ArrowDownUp, ArrowUp, BellRing, CalendarClock, ChevronRight, FileText, MessageCircle, MessageSquare, Phone, QrCode, Settings } from 'lucide-react-native';
+import { ArrowDownUp, BellRing, CalendarClock, ChevronRight, FileText, IndianRupee, MessageCircle, MessageSquare, Phone } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -25,14 +25,14 @@ import { Money, balanceTone } from '../../../ui/Money';
 import { Header, Screen } from '../../../ui/Screen';
 import { Sheet, afterSheetCloses } from '../../../ui/Sheet';
 import { T } from '../../../ui/Text';
-import { radius, sizes, space, useTheme } from '../../../ui/theme';
+import { elevation, radius, sizes, space, useTheme } from '../../../ui/theme';
 
 function Action({ icon: Icon, label, onPress, disabled }) {
   const { c } = useTheme();
   return (
     <Tap onPress={onPress} disabled={disabled} accessibilityLabel={label} style={styles.action}>
-      <View style={[styles.actionIcon, { backgroundColor: c.primaryContainer }]}>
-        <Icon size={22} color={c.onPrimaryContainer} />
+      <View style={[styles.actionIcon, { borderColor: c.primary }]}>
+        <Icon size={18} color={c.primary} />
       </View>
       <T variant="caption" color="text2" center numberOfLines={1}>
         {label}
@@ -41,24 +41,18 @@ function Action({ icon: Icon, label, onPress, disabled }) {
   );
 }
 
-function AmountCell({ txn, direction }) {
+function AmountCell({ txn, direction, tinted }) {
   const { c } = useTheme();
-  const active = txn.direction === direction;
-  const gave = direction === GAVE;
-  const Arrow = gave ? ArrowUp : ArrowDown;
   return (
-    <View style={[styles.cell, active && { backgroundColor: gave ? c.gaveContainer : c.gotContainer }]}>
-      {active ? (
-        <>
-          <Arrow size={14} color={gave ? c.gave : c.got} strokeWidth={3} />
-          <Money paise={txn.amount_paise} color={gave ? 'gave' : 'got'} style={{ maxWidth: '100%' }} />
-        </>
+    <View style={[styles.cell, tinted && { backgroundColor: c.gaveContainer }]}>
+      {txn.direction === direction ? (
+        <Money paise={txn.amount_paise} color={direction === GAVE ? 'gave' : 'got'} style={{ maxWidth: '100%' }} />
       ) : null}
     </View>
   );
 }
 
-function EntryRow({ txn, t }) {
+function EntryRow({ txn, t, lang }) {
   const { c } = useTheme();
   const tone = balanceTone(txn.running_paise);
   const label = `${t(txn.direction === GAVE ? 'gave' : 'got')} ${formatINR(txn.amount_paise)}`;
@@ -67,13 +61,22 @@ function EntryRow({ txn, t }) {
       scale={0.99}
       accessibilityLabel={[label, txn.note].filter(Boolean).join(', ')}
       onPress={() => router.push(`/entry/${txn.id}`)}
-      style={[styles.entry, { backgroundColor: c.surface, borderColor: c.divider }]}
+      style={[styles.entry, { backgroundColor: c.surface }, elevation(c, 1)]}
     >
       <View style={styles.entryInfo}>
-        <T variant="caption" color="text3">
-          {formatTime(txn.created_at)}
+        <T variant="caption" color="text2">
+          {`${formatDate(txn.entry_date, lang)} • ${formatTime(txn.created_at)}`}
           {txn.version > 1 ? ` · ${t('edited')}` : ''}
         </T>
+        <View
+          style={[styles.balanceChip, { backgroundColor: c[tone.soft] }]}
+          accessible
+          accessibilityLabel={t('balanceWords', { amount: formatINR(Math.abs(txn.running_paise)), state: t(tone.labelKey) })}
+        >
+          <T variant="caption" color={tone.color} numberOfLines={1}>
+            {t('balShort', { amount: formatINR(Math.abs(txn.running_paise)) })}
+          </T>
+        </View>
         {txn.is_opening || txn.note ? (
           <T variant="bodyS" numberOfLines={2}>
             {txn.note || t('openingEntry')}
@@ -82,13 +85,8 @@ function EntryRow({ txn, t }) {
         {txn.attachment_path ? (
           <Image source={{ uri: attachmentUri(txn.attachment_path) }} style={styles.thumb} contentFit="cover" />
         ) : null}
-        <View style={[styles.balanceChip, { backgroundColor: c[tone.soft] }]}>
-          <T variant="caption" color={tone.color} numberOfLines={2}>
-            {t('balanceWords', { amount: formatINR(Math.abs(txn.running_paise)), state: t(tone.labelKey) })}
-          </T>
-        </View>
       </View>
-      <AmountCell txn={txn} direction="GAVE" />
+      <AmountCell txn={txn} direction="GAVE" tinted />
       <AmountCell txn={txn} direction="GOT" />
     </Tap>
   );
@@ -167,72 +165,78 @@ export default function Ledger() {
       header={
         <Header
           title={party.name}
-          subtitle={party.phone || party.email || t('settings')}
+          badge={t(isSupplier ? 'supplier' : 'customer')}
+          subtitle={t('viewSettings')}
           onTitlePress={openSettings}
-          left={<Avatar name={party.name} size={40} />}
-          right={
-            <>
-              {party.phone ? <IconButton icon={Phone} label={t('call')} color="primary" onPress={() => callNumber(party.phone)} /> : null}
-              <IconButton icon={Settings} label={t('settings')} onPress={openSettings} />
-            </>
-          }
+          left={<Avatar name={party.name} size={40} inverted />}
+          right={party.phone ? <IconButton icon={Phone} label={t('call')} onPress={() => callNumber(party.phone)} /> : null}
         />
       }
     >
       <FlatList
         data={rows}
         keyExtractor={(row) => row.key}
-        contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl }}
+        contentContainerStyle={{ paddingBottom: space.xxl }}
         ListHeaderComponent={
-          <View style={{ gap: space.md }}>
-            <Card>
-              <View style={[styles.balance, { backgroundColor: c[tone.soft] }]}>
-                <T variant="label" color={tone.color}>
-                  {party.balance_paise === 0 && txns.length ? t('allSettled', { name: party.name }) : t(tone.labelKey)}
-                </T>
-                <Money paise={party.balance_paise} variant="amountXL" color={tone.color} />
-              </View>
-              {party.balance_paise !== 0 ? (
-                <Tap onPress={() => setDueSheet(true)} scale={0.995} style={styles.dueRow}>
-                  <CalendarClock size={20} color={c.primary} />
-                  <T variant="label" color={info?.color || 'primary'} weight={500} style={{ flex: 1 }}>
-                    {info?.text || dueTitle}
+          <View>
+            <View>
+              <View style={[styles.band, { backgroundColor: c.header }]} />
+              <Card style={[styles.balanceCard, elevation(c, 2)]}>
+                <View style={styles.balance}>
+                  <T variant="titleM" style={{ flex: 1 }}>
+                    {party.balance_paise === 0 && txns.length ? t('allSettled', { name: party.name }) : t(tone.labelKey)}
                   </T>
-                  <ChevronRight size={18} color={c.text3} />
-                </Tap>
-              ) : null}
-              {owes ? (
-                <Tap
-                  onPress={() => router.push(`/party/${party.id}/auto`)}
-                  scale={0.995}
-                  style={[styles.dueRow, { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.divider }]}
-                >
-                  <BellRing size={20} color={c.primary} />
-                  <T variant="label" color="primary" weight={500} style={{ flex: 1 }}>
-                    {autoLabel}
-                  </T>
-                  <ChevronRight size={18} color={c.text3} />
-                </Tap>
-              ) : null}
-            </Card>
-            <View style={styles.actions}>
-              <Action icon={FileText} label={t('statement')} onPress={() => router.push(`/report?partyId=${party.id}`)} />
-              <Action icon={QrCode} label={t('qr')} onPress={() => router.push(`/party/${party.id}/qr`)} />
-              <Action icon={MessageCircle} label={t('remind')} disabled={!owes} onPress={() => router.push(`/party/${party.id}/remind`)} />
+                  <Money paise={party.balance_paise} variant="headline" color={tone.color} style={{ maxWidth: '60%' }} />
+                </View>
+                {party.balance_paise !== 0 ? (
+                  <Tap onPress={() => setDueSheet(true)} scale={0.995} style={[styles.dueRow, { borderTopColor: c.divider }]}>
+                    <CalendarClock size={20} color={c.primary} />
+                    <T variant="bodyS" color={info?.color || 'text'} style={{ flex: 1 }}>
+                      {info?.text || dueTitle}
+                    </T>
+                    <T variant="caption" color="primary" weight={700} style={styles.caps}>
+                      {t(party.due_date ? 'changeDate' : 'setDate')}
+                    </T>
+                  </Tap>
+                ) : null}
+                {owes ? (
+                  <Tap
+                    onPress={() => router.push(`/party/${party.id}/auto`)}
+                    scale={0.995}
+                    style={[styles.dueRow, { borderTopColor: c.divider }]}
+                  >
+                    <BellRing size={20} color={c.primary} />
+                    <T variant="bodyS" style={{ flex: 1 }}>
+                      {autoLabel}
+                    </T>
+                    <ChevronRight size={18} color={c.primary} />
+                  </Tap>
+                ) : null}
+              </Card>
+            </View>
+            <View style={[styles.actions, { backgroundColor: c.surface, borderColor: c.divider }]}>
+              <Action icon={FileText} label={t('report')} onPress={() => router.push(`/report?partyId=${party.id}`)} />
+              <Action icon={IndianRupee} label={t('payment')} onPress={() => router.push(`/party/${party.id}/qr`)} />
+              <Action icon={MessageCircle} label={t('reminder')} disabled={!owes} onPress={() => router.push(`/party/${party.id}/remind`)} />
               <Action icon={MessageSquare} label={t('sms')} disabled={!owes} onPress={sendSms} />
             </View>
             {txns.length ? (
               <View style={styles.columns}>
-                <Tap onPress={() => setNewestFirst((v) => !v)} style={[styles.entryInfo, styles.sort]} hitSlop={8}>
-                  <ArrowDownUp size={14} color={c.text2} />
-                  <T variant="caption" color="text2" numberOfLines={1}>
-                    {t(newestFirst ? 'newestFirst' : 'oldestFirst')}
+                <Tap
+                  onPress={() => setNewestFirst((v) => !v)}
+                  accessibilityLabel={t(newestFirst ? 'newestFirst' : 'oldestFirst')}
+                  style={styles.sort}
+                  hitSlop={8}
+                >
+                  <T variant="caption" color="text3" numberOfLines={1} style={styles.caps}>
+                    {t('entries')}
                   </T>
+                  <ArrowDownUp size={13} color={c.text3} />
                 </Tap>
-                <T variant="caption" color="gave" center style={styles.columnHead}>
+                <T variant="caption" color="text3" center style={[styles.columnHead, styles.caps]}>
                   {t(isSupplier ? 'payment' : 'gaveShort')}
                 </T>
-                <T variant="caption" color="got" center style={styles.columnHead}>
+                <T variant="caption" color="text3" center style={[styles.columnHead, styles.caps]}>
                   {t(isSupplier ? 'purchase' : 'gotShort')}
                 </T>
               </View>
@@ -241,13 +245,15 @@ export default function Ledger() {
         }
         renderItem={({ item }) =>
           item.date ? (
-            <View style={[styles.datePill, { backgroundColor: c.surface2 }]}>
+            <View style={[styles.datePill, { backgroundColor: c.surface, borderColor: c.divider }]}>
               <T variant="caption" color="text2">
-                {friendlyDate(item.date, lang, words)}
+                {[formatDate(item.date, lang), [words.today, words.yesterday].includes(friendlyDate(item.date, lang, words)) ? friendlyDate(item.date, lang, words) : null]
+                  .filter(Boolean)
+                  .join(' • ')}
               </T>
             </View>
           ) : (
-            <EntryRow txn={item.txn} t={t} />
+            <EntryRow txn={item.txn} t={t} lang={lang} />
           )
         }
         ListEmptyComponent={loadingTxns ? null : <EmptyState title={t('emptyLedgerTitle')} body={t('emptyLedgerBody')} />}
@@ -256,7 +262,7 @@ export default function Ledger() {
       <View style={[styles.footer, { backgroundColor: c.surface, borderTopColor: c.divider, paddingBottom: insets.bottom + space.md }]}>
         <Button
           tone="gave"
-          icon={ArrowUp}
+          caps
           height={sizes.moneyButton}
           style={{ flex: 1 }}
           label={isSupplier ? `${t('payment')} ₹` : `${t('gave')} ₹`}
@@ -264,7 +270,7 @@ export default function Ledger() {
         />
         <Button
           tone="got"
-          icon={ArrowDown}
+          caps
           height={sizes.moneyButton}
           style={{ flex: 1 }}
           label={isSupplier ? `${t('purchase')} ₹` : `${t('got')} ₹`}
@@ -304,19 +310,22 @@ export default function Ledger() {
 const COLUMN = 92;
 
 const styles = StyleSheet.create({
-  balance: { padding: space.xl, alignItems: 'center' },
-  dueRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.lg },
-  actions: { flexDirection: 'row' },
-  action: { flex: 1, alignItems: 'center', gap: space.xs, paddingVertical: space.xs },
-  actionIcon: { width: 52, height: 52, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
-  columns: { flexDirection: 'row', alignItems: 'center', paddingTop: space.xs },
-  sort: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32 },
+  caps: { textTransform: 'uppercase' },
+  band: { position: 'absolute', left: 0, right: 0, top: 0, height: 44 },
+  balanceCard: { marginHorizontal: space.md, marginTop: space.xs, marginBottom: space.md },
+  balance: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg },
+  dueRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingHorizontal: space.lg, borderTopWidth: StyleSheet.hairlineWidth },
+  actions: { flexDirection: 'row', paddingVertical: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth },
+  action: { flex: 1, alignItems: 'center', gap: space.xs, paddingVertical: space.xs, minHeight: sizes.target },
+  actionIcon: { width: 32, height: 32, borderRadius: radius.md, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  columns: { flexDirection: 'row', alignItems: 'center', paddingTop: space.md, paddingHorizontal: space.md },
+  sort: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32, paddingHorizontal: space.sm },
   columnHead: { width: COLUMN },
-  datePill: { alignSelf: 'center', paddingHorizontal: space.md, paddingVertical: space.xxs, borderRadius: radius.full, marginVertical: space.sm },
-  entry: { flexDirection: 'row', minHeight: sizes.row, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', marginBottom: space.sm },
-  entryInfo: { flex: 1, minWidth: 0, padding: space.sm + 2, gap: space.xxs },
-  cell: { width: COLUMN, alignItems: 'center', justifyContent: 'center', gap: space.xxs, paddingHorizontal: space.xs },
+  datePill: { alignSelf: 'center', paddingHorizontal: space.md, paddingVertical: space.xxs, borderRadius: radius.xs, borderWidth: StyleSheet.hairlineWidth, marginVertical: space.sm },
+  entry: { flexDirection: 'row', minHeight: sizes.row, borderRadius: radius.sm, overflow: 'hidden', marginHorizontal: space.md, marginBottom: space.sm },
+  entryInfo: { flex: 1, minWidth: 0, padding: space.sm + 2, gap: space.xs },
+  cell: { width: COLUMN, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xs },
   thumb: { width: 44, height: 44, borderRadius: radius.xs },
   balanceChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: space.sm, borderRadius: radius.xs },
-  footer: { flexDirection: 'row', gap: space.md, padding: space.md, paddingHorizontal: space.lg, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: { flexDirection: 'row', gap: space.md, padding: space.md, borderTopWidth: StyleSheet.hairlineWidth },
 });

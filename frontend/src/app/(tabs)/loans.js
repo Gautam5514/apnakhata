@@ -41,30 +41,27 @@ export default function Loans() {
   const left = open.reduce((sum, r) => sum + (r.status.left || 0), 0);
 
   const card = ({ loan, status }) => (
-    <Tap
-      key={loan.id}
-      scale={0.99}
-      onPress={() => router.push(`/loan/${loan.id}`)}
-      style={[styles.row, { backgroundColor: c.surface, borderColor: c.divider }]}
-    >
-      <IconTile icon={LOAN_ICONS[loan.kind] || LOAN_ICONS.OTHER} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <T variant="titleM" numberOfLines={1}>
-          {loan.name}
-        </T>
-        <T variant="caption" color={status.overdue ? 'error' : 'text3'}>
-          {status.completed
-            ? t('loanDone')
-            : status.next
-              ? t(status.overdue ? 'overdueSince' : 'dueDay', { date: formatDate(status.next.date, lang, { year: false }) })
-              : ''}
-        </T>
-        {status.left !== null && !status.completed ? (
-          <T variant="caption" color="text3">
-            {t('leftAmount', { amount: hidden ? '₹ ••••' : formatINR(status.left) })}
+    <View key={loan.id} style={[styles.row, { backgroundColor: c.surface, borderColor: c.divider }]}>
+      <Tap scale={0.99} onPress={() => router.push(`/loan/${loan.id}`)} style={styles.rowMain}>
+        <IconTile icon={LOAN_ICONS[loan.kind] || LOAN_ICONS.OTHER} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T variant="titleM" numberOfLines={1}>
+            {loan.name}
           </T>
-        ) : null}
-      </View>
+          <T variant="caption" color={status.overdue ? 'error' : 'text3'}>
+            {status.completed
+              ? t('loanDone')
+              : status.next
+                ? t(status.overdue ? 'overdueSince' : 'dueDay', { date: formatDate(status.next.date, lang, { year: false }) })
+                : ''}
+          </T>
+          {status.left !== null && !status.completed ? (
+            <T variant="caption" color="text3">
+              {t('leftAmount', { amount: hidden ? '₹ ••••' : formatINR(status.left) })}
+            </T>
+          ) : null}
+        </View>
+      </Tap>
       <View style={{ alignItems: 'flex-end', gap: space.xs }}>
         <Money paise={status.payThisMonth || loan.emi_paise} hidden={hidden} color={status.payThisMonth ? 'got' : 'text'} />
         {status.completed ? null : status.payThisMonth ? (
@@ -75,7 +72,7 @@ export default function Loans() {
           </T>
         )}
       </View>
-    </Tap>
+    </View>
   );
 
   return (
@@ -117,6 +114,7 @@ export default function Loans() {
 }
 
 const styles = StyleSheet.create({
+  rowMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   footer: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
 });

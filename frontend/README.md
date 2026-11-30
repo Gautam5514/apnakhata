@@ -2,7 +2,7 @@
 
 A simple, offline-first money app: who owes you, what you owe, loans and expenses, built with React Native (Expo SDK 58, JavaScript).
 It follows the familiar two-button ledger flow of apps such as Khatabook, with its own name,
-design and code. "Saakh" is a working name and has not been trademark-checked.
+logo and code. "Saakh" is a working name and has not been trademark-checked.
 
 ## Run it
 
@@ -51,7 +51,7 @@ computer's network address instead of `localhost`; see the backend README.
 - Balances are always derived from entries, never stored.
 - Totals never net "to collect" against "to pay".
 - Rows are soft-deleted. Database triggers block hard deletes and keep an append-only audit log.
-- Rust means gave / to collect; teal means received / to pay. Both always carry words.
+- Red means you gave / you will get; green means you got / you will give. Both always carry a word or a labelled column.
 
 ## Layout
 

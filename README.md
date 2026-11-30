@@ -20,7 +20,7 @@
 ---
 
 Saakh follows the familiar two-button ledger flow of apps such as Khatabook, with its own name,
-design and code. Everything is stored on the phone and works without internet. An optional
+logo and code. Everything is stored on the phone and works without internet. An optional
 backend adds cloud sync, staff access, shareable statements and reminders.
 
 > "Saakh" is a working name and has not been trademark-checked.

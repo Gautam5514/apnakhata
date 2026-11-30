@@ -6,13 +6,13 @@ import { useT } from '../i18n';
 import { haptics } from '../services/haptics';
 import { Tap } from './controls';
 import { T } from './Text';
-import { radius, space, useTheme } from './theme';
+import { space, useTheme } from './theme';
 
 const ITEMS = {
   index: [BookOpen, 'khata'], overview: [ChartPie, 'overview'], expenses: [ReceiptText, 'expenses'], loans: [Landmark, 'loans'], more: [Menu, 'more'],
 };
 
-/** Labelled bottom tabs with a pill behind the active icon. */
+/** Labelled bottom tabs; the active one is blue. */
 export function TabBar({ state, emitter, navigateToTab }) {
   const { c } = useTheme();
   const { t } = useT();
@@ -37,10 +37,8 @@ export function TabBar({ state, emitter, navigateToTab }) {
               if (!focused && !event.defaultPrevented) navigateToTab(route.key);
             }}
           >
-            <View style={[styles.pill, focused && { backgroundColor: c.primaryContainer }]}>
-              <Icon size={22} color={focused ? c.onPrimaryContainer : c.text3} strokeWidth={focused ? 2.5 : 2} />
-            </View>
-            <T variant="caption" color={focused ? 'text' : 'text3'} weight={focused ? 600 : 500} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+            <Icon size={23} color={focused ? c.primary : c.text3} strokeWidth={focused ? 2.5 : 2} />
+            <T variant="caption" color={focused ? 'primary' : 'text3'} weight={focused ? 600 : 500} numberOfLines={1} maxFontSizeMultiplier={1.4}>
               {t(key)}
             </T>
           </Tap>
@@ -52,6 +50,5 @@ export function TabBar({ state, emitter, navigateToTab }) {
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm },
-  item: { flex: 1, alignItems: 'center', gap: space.xxs, minHeight: 56 },
-  pill: { width: 52, height: 30, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
+  item: { flex: 1, alignItems: 'center', gap: space.xxs, minHeight: 52 },
 });
