@@ -68,7 +68,7 @@ Errors look like `{ "error": { "code": "...", "message": "..." } }`.
 `console` (the development default) prints them; `none` turns them off. A phone registers its
 FCM token with `PUT /v1/me/device`; the registration ends with the session. Sends happen after
 the reply, never delay a request, and a phone that removed the app is forgotten. See the
-project README for what is sent and to whom.
+[project README](../README.md#push-notifications) for what is sent and to whom.
 
 ## Google sign-in
 

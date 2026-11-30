@@ -11,8 +11,8 @@ npm install
 npx expo start
 ```
 
-- **Phone:** install Expo Go (SDK 58), sign in to the same Expo account in the terminal
-  (`npx expo login`) and in the app, then scan the QR code.
+- **Phone:** install the [Saakh development build](../README.md#development-build-android), then scan the QR code.
+  `npx expo start --go` opens it in Expo Go instead, without Google login or push.
 - **Browser preview:** press `w`. Use `http://localhost`, because the SQLite web build needs
   cross-origin isolation (headers are set in `metro.config.js`; any web host needs them too).
 
@@ -67,7 +67,7 @@ src/i18n/      English and Hindi
 
 ## Known limits
 
-- No invoicing, inventory or loans. Bill photos are not synced.
+- No invoicing or inventory. Bill photos are not synced.
 - Automatic reminders are delivered only when the backend runs with a real SMS or email service.
 - Loans track a fixed monthly payment. Interest is not calculated.
 - Backups exclude bill photos and are not encrypted.
